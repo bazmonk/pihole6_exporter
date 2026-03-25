@@ -94,7 +94,8 @@ class PiholeCollector(object):
 
         logging.info("beginning scrape...")
 
-        reply = self.get_api_call("stats/summary")
+        try:
+            reply = self.get_api_call("stats/summary")
 
         query_types = GaugeMetricFamily("pihole_query_by_type",
                 "Count of queries by type (24h)", labels=["query_type"])
@@ -239,6 +240,10 @@ class PiholeCollector(object):
             q_up.add_metric([str(u[0])], u[1], last_min)
 
         yield q_up
+
+        except Exception as e:
+            logging.warning("scrape failed, PiHole may be restarting: %s", e)
+            return
 
         logging.info("scrape completed")
         
